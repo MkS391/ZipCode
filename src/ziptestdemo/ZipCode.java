@@ -9,59 +9,112 @@ package ziptestdemo;
  * @author 2484647
  */
 public class ZipCode {
-    private String zip;
-    private int zipCode;
-
+    public int Zip;
     
-    public ZipCode(int zipCode) {
-        if (String.valueOf(zipCode).length() < 5){
-            
+    public ZipCode(int zip) {
+        if (zip < 0 || zip > 99999) {
+            System.out.println(zip + " zip code is more than 5 digits");
+            this.Zip = zip;
+        } else {
+            this.Zip = zip;
         }
-        
-        if (String.valueOf(zipCode).length() > 5){
-            System.out.println("Error the zipCode is not 5 digits");
-        }
-        this.zipCode = zipCode;
     }
     
-    public ZipCode(String zip) {
-        if (zip.length() != 27){
-            System.out.println("Error: bar code must be in multiples of 5-biniary digits");
+    public ZipCode(String code) {
+        this.Zip = parseBarCode(code);
+    }
+    
+    public String GetBarCode() {
+        if (Zip < 0 || Zip > 99999) {
+            return "Invalid ZIP";
         }
-       
-        if (zip.charAt(0) != 1 || zip.charAt(zip.length()) != 1){
-            System.out.println("Error: bar code missing a 1 at the start or the end");
-        }
-        for(int i = 1; i < zip.length(); i++){
-            if (zip.charAt(i) != 1 && zip.charAt(i) != 0){
-                System.out.println("Error: bar code character:" + zip.charAt(i) + " must be a '0' or '1'");
+
+        String zipStr = String.format("%05d", Zip);
+
+        String barCode = "1";
+        for (int i = 0; i < zipStr.length(); i++) {
+            char digit = zipStr.charAt(i);
+
+            switch (digit) {
+                case '0': barCode += "11000"; 
+                break;
+                case '1': barCode += "00011"; 
+                break;
+                case '2': barCode += "00101"; 
+                break;
+                case '3': barCode += "00110"; 
+                break;
+                case '4': barCode += "01001"; 
+                break;
+                case '5': barCode += "01010"; 
+                break;
+                case '6': barCode += "01100"; 
+                break;
+                case '7': barCode += "10001"; 
+                break;
+                case '8': barCode += "10010"; 
+                break;
+                case '9': barCode += "10100"; 
+                break;
+                default:
+                    System.out.println("Error: Invalid digit in ZIP.");
+                    return "Invalid ZIP";
             }
         }
-        if (zip.contains("11000") ) {
-            this.zip = zip;
-        }
+        barCode += "1";
+
+        return barCode;
     }
     
-    public String GetBarCode(){
-        for(int i = 1; i < 5; i++){
-            switch(zip) {
-                case "0" -> zip += "11000";
-                case "1" -> zip += "00011";
-                case "2" -> zip += "00101";
-                case "3" -> zip += "00110";
-                case "4" -> zip += "01001";
-                case "5" -> zip += "01010";
-                case "6" -> zip += "01100";
-                case "7" -> zip += "10001";
-                case "8" -> zip += "10010";
-                case "9" -> zip += "10100";
-                default -> {return "Error: not a number";  
+     private int parseBarCode(String code) {
+        if (code == null || code.length() != 27) {
+            System.out.println("Error: bar code must be in multiples of 5-binary digits");
+            return 0;
+        }
+
+        if (code.charAt(0) != '1' || code.charAt(code.length() - 1) != '1') {
+            System.out.println("Error: bar code missing a 1 at start or end");
+            return 0;
+        }
+
+        String middle = code.substring(1, code.length() - 1);
+
+        String zipResult = "";
+            int countOnes = 0;
+
+        for (int i = 0; i < 25; i += 5) {
+            String group = middle.substring(i, i + 5);
+            for (int j = 0; j < group.length(); j++) {
+                if (group.charAt(j) != '0' && group.charAt(j) != '1') {
+                    System.out.println("bar code character: " + group.charAt(j) + " must be '0' or '1'");
+                    
                 }
+            }
+        
+            for (int j = 0; j < group.length(); j++) {
+                if (group.charAt(j) == '1') {
+                    countOnes++;
+                }
+            }
+
+            int[] weights = {7, 4, 2, 1, 0};
+            int sum = 0;
+            for (int j = 0; j < 5; j++) {
+                if (group.charAt(j) == '1') {
+                    sum += weights[j];
+                }
+            }
+
+            if (sum == 11) {
+                zipResult += "0";
+            } else if (sum >= 0 && sum <= 9) {
+                zipResult += sum;
+            } else {
+                System.out.println(group + " has invalid sequence in the bar code");
+               // return 0;
+            }
         }
-        return "1" + zip + "1";       
+
+        return Integer.parseInt(zipResult);
     }
-    
-    private int parseBarCode(){
-        for
-    return; }   
 }
